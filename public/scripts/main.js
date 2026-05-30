@@ -306,22 +306,52 @@ function openModal(mode, question = null) {
     if (!activeCategoryData || !activeCategoryData.questions.length) {
       modalBody.innerHTML = '<div class="alert alert-secondary">No questions in this section yet.</div>';
     } else {
-      modalBody.innerHTML = `
-        <div class="list-group list-group-flush">
-          ${activeCategoryData.questions.map((item, index) => `
-            <div class="list-group-item d-flex justify-content-between align-items-start py-3 px-3${index === 0 ? ' border-top-0' : ''}">
-              <div>
-                <div class="fw-semibold mb-1">${item.prompt}</div>
-                <div class="text-muted small">Answer: ${item.answer}</div>
-              </div>
-              <div class="btn-group btn-group-sm" role="group">
-                <button type="button" class="btn btn-outline-primary manage-edit" data-id="${item.id}">Edit</button>
-                <button type="button" class="btn btn-outline-danger manage-delete" data-id="${item.id}">Delete</button>
+      let manageContent = '';
+
+      if (activeCategoryKey === 'phrasalVerbs') {
+        // Group by subcategory for phrasal verbs
+        const groupedQuestions = groupQuestionsBySubcategory(activeCategoryData.questions);
+        manageContent = Object.entries(groupedQuestions)
+          .map(([subcategory, questions]) => `
+            <div class="mb-4">
+              <h5 class="text-primary mb-3">${subcategory}</h5>
+              <div class="list-group list-group-flush">
+                ${questions.map((item, index) => `
+                  <div class="list-group-item d-flex justify-content-between align-items-start py-3 px-3${index === 0 ? ' border-top' : ''}">
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold mb-1">${item.prompt}</div>
+                      <div class="text-muted small">Answer: ${item.answer}</div>
+                    </div>
+                    <div class="btn-group btn-group-sm ms-3" role="group">
+                      <button type="button" class="btn btn-outline-primary manage-edit" data-id="${item.id}">Edit</button>
+                      <button type="button" class="btn btn-outline-danger manage-delete" data-id="${item.id}">Delete</button>
+                    </div>
+                  </div>
+                `).join('')}
               </div>
             </div>
-          `).join('')}
-        </div>
-      `;
+          `).join('');
+      } else {
+        // Regular list for other categories
+        manageContent = `
+          <div class="list-group list-group-flush">
+            ${activeCategoryData.questions.map((item, index) => `
+              <div class="list-group-item d-flex justify-content-between align-items-start py-3 px-3${index === 0 ? ' border-top-0' : ''}">
+                <div>
+                  <div class="fw-semibold mb-1">${item.prompt}</div>
+                  <div class="text-muted small">Answer: ${item.answer}</div>
+                </div>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-primary manage-edit" data-id="${item.id}">Edit</button>
+                  <button type="button" class="btn btn-outline-danger manage-delete" data-id="${item.id}">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      modalBody.innerHTML = manageContent;
     }
 
     modalFooter.innerHTML = `
