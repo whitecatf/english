@@ -16,6 +16,15 @@ let activeCategoryKey = 'prepositions';
 let modalMode = 'create';
 let currentQuestion = null;
 
+function shuffleArray(array) {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 function createQuestionElement(question, index) {
   const label = `<label class="form-label"><strong>${index + 1}.</strong> ${question.prompt}</label>`;
   if (question.questionType === 'select') {
@@ -99,10 +108,11 @@ async function renderCategory(categoryKey) {
 
     if (categoryKey === 'phrasalVerbs') {
       const groupedQuestions = groupQuestionsBySubcategory(category.questions);
+
       questionsHtml = Object.entries(groupedQuestions).map(([section, questions]) => `
         <section class="mb-4">
           <h4 class="mb-3">${section}</h4>
-          ${questions.map(createQuestionElement).join('')}
+          ${shuffleArray(questions).map(createQuestionElement).join('')}
         </section>
       `).join('');
     } else {
